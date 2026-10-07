@@ -1,0 +1,46 @@
+services:
+  n8n:
+    image: node:24.18.0-bookworm-slim
+    user: root
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        apt-get update
+        apt-get install --yes --no-install-recommends \
+          ca-certificates ffmpeg g++ make python3 tini wget
+        wget --quiet \
+          --output-document=/usr/local/bin/yt-dlp \
+          "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp"
+        chmod 0755 /usr/local/bin/yt-dlp
+        npm install --global --omit=dev --legacy-peer-deps n8n@2.30.5
+        apt-get clean
+        rm -rf /var/lib/apt/lists/*
+        echo "n8n: $(n8n --version)"
+        echo "yt-dlp: $(yt-dlp --version)"
+        echo "ffmpeg: $(ffmpeg -version | head -n 1)"
+        exec tini -- n8n
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Europe/Bratislava}
+      - TZ=${TZ:-Europe/Bratislava}
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
+      - N8N_USER_FOLDER=/home/node
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - LINEAR_API_KEY=${LINEAR_API_KEY:-}
+      - AIRTABLE_PERSONAL_ACCESS_TOKEN=${AIRTABLE_PERSONAL_ACCESS_TOKEN:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - OCR_SPACE_API_KEY=${OCR_SPACE_API_KEY:-}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./downloads:/downloads
+      # Read-write access is required by scripts/export-workflows.ps1.
+      - ./workflows:/workflows
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
