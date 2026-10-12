@@ -1,8 +1,9 @@
-command		github					description
------------------------------------------------------
-broot		canop/broot				file browser UI
-lazygit		jesseduffield/lazygit	git UI
-pgcli		dbcli/pgcli				postgres query client
-pgtui		pgplex/pgtui			postgres browser UI
-spf			yorukot/superfile		file browser UI
-yt-dlp		yt-dlp/yt-dlp			video downloader
+command		github						description				
+----------------------------------------------------------------
+broot		canop/broot					file browser UI
+lazygit		jesseduffield/lazygit		git UI
+lazydocker	jesseduffield/lazydocker	docker UI
+pgcli		dbcli/pgcli					postgres query client
+pgtui		pgplex/pgtui				postgres browser UI
+spf			yorukot/superfile			file browser UI
+yt-dlp		yt-dlp/yt-dlp				video downloader
