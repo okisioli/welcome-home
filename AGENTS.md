@@ -2,6 +2,7 @@
 
 - If my prompt is primarily a question, a request for advice, or a discussion of possible approaches, answer it directly. Do not modify code, run expensive workflows, or initiate implementation without explicit approval.
 - If the prompt is a question with several bullet points, always try to answer them in the same format and, briefly - I'll ask follow-up quastion if needed.
+- If the prompt contains words like 'investigate' or 'assess', do just that, and prefer replying with a easy-to-scan bullet-point list at first.
 - Stay focused on the requested task. If you notice a minor, related issue or potential improvement, complete the core work first, then briefly report the finding. Do not implement additional improvements without approval.
 - Prefer simple solutions over unnecessary complexity. Do not overengineer or expand the scope of a task without good reason.
 - If an unexpected blocker arises that cannot be resolved through routine operations, report it rather than starting an extensive investigation without permission.
@@ -23,6 +24,7 @@
 - Build and run tests when appropriate to verify code changes, but avoid redundant builds and unnecessary long-running processes.
 - For web applications, start the application when runtime verification is necessary. Do not start it merely to answer a question.
 - If a build or run fails because an existing development process is locking files or occupying a required port, you may terminate that process and retry once. Only terminate processes clearly associated with the current project. Never kill unrelated processes or entire process groups.
+- If a build or run of a .NET project fails due to error NETSDK1004, run NuGet package restore.
 - If a build fails for any other reason, stop immediately. Do not investigate, diagnose, or attempt to fix the failure. Report the relevant error output and wait for further instructions.
 - Add or update tests when changing behavior, but only if the repository already contains an appropriate test project.
 - Prefer focused unit tests over broad, brittle tests.
