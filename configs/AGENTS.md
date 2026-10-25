@@ -1,0 +1,109 @@
+# Global Agent Instructions
+
+Global defaults; read task-relevant repo documentation for context, architecture, and workflows.
+
+## 1. Intent, Scope & Communication
+
+- Questions/advice authorize answers, not implementation, code changes, or expensive workflows; investigations authorize investigation only. Lead with brief, scannable findings; address multi-part questions correspondingly and expand on request.
+- Finish approved work before raising minor extras. Prefer the smallest clear solution meeting current needs; additional improvements or future capabilities require approval.
+- Resolve routine operational blockers within authorized scope; report broader investigation/scope needs and await permission. Build failures follow section 6.
+- **Separately approved stages:** Plan each stage → await explicit authorization (an instruction to implement counts) → complete and report work, verification, and follow-ups → stop. Never advance automatically.
+
+## 2. Code & Architecture
+
+- Prefer simple, explicit code and small public APIs; use abstractions, interfaces, or generics when they improve clarity or maintainability.
+- Separate domain concepts from infrastructure through small, explicit boundaries where useful; avoid speculative frameworks or layers.
+- Prefer constructor DI over service locators. Keep dependencies minimal and **ask before adding any dependency**.
+- Reuse shared flow/state logic; additional state-management machinery needs demonstrated justification.
+- Follow existing naming, formatting, and structure; don't reformat unrelated code.
+- Comment non-obvious decisions concisely, not obvious behavior.
+- **C#:** Handle nullable reference types correctly; private fields `myField`, not `_myField`. Use `Async` only for genuinely async methods where conventional.
+
+## 3. Complete Changes, Mocks & Security
+
+- For approved features, consider affected UI, navigation, state, persistence, integration boundaries, and verification; UI changes don't inherently require DB changes.
+- Keep dev setup reproducible; use small, realistic, project-appropriate seeds when needed.
+- Isolate mocks behind simple boundaries and identify simulated operations; avoid scattered mock responses or plugin architecture solely to replace mocks.
+- **Never commit secrets or expose privileged credentials client-side.** Apply access controls to exposed data; privileged operations belong server-side in a trusted environment.
+- Persist sensitive customer information only when approved scope requires it and its security model has been considered. Never solicit real payment credentials for simulated checkout.
+- **UI projects:** Use coherent typography, colors, spacing, controls, and navigation; prioritize usability and cross-screen consistency. Defer elaborate polish/animation unless in scope.
+
+## 4. Repo Layout
+
+For new repos or explicitly approved restructuring, prefer:
+
+| Path | Contents |
+| --- | --- |
+| `src/` | Source, styles, assets, and app-specific tests in suitable subdirectories |
+| `docs/` | Architecture, specifications, implementation plans, and other project documentation |
+| `build/` | Gitignored generated output, where supported without needless complexity |
+| `AGENTS.md` | Root repo instructions |
+
+- Preserve existing layouts; keep the root clean without moving tool-required configurations, manifests, lockfiles, or conventional infrastructure directories. Justify extra top-level directories.
+- Gitignore generated artifacts, installed dependencies, caches, and temporary files; commit required manifests/lockfiles, not build outputs.
+
+## 5. Documentation
+
+- **`README.md`:** Concise developer onboarding: project purpose, prerequisites, setup, environment variables, build/run/test commands, ports, and essential troubleshooting. Not an implementation diary or exhaustive application manual.
+- **`docs/ARCHITECTURE.md`:** Create or maintain when complexity warrants it. Concisely describe the *current* system's components, responsibilities, dependencies, data flow, and constraints; include only architectural decisions still relevant to the current design. Distinguish proposals from approved requirements.
+- **Keep living documentation current and selective.** Update it only for material changes to setup, operation, architecture, or developer understanding. Replace outdated text rather than append history; omit abandoned approaches, lengthy rationale, trivial UI behavior, and routine implementation details.
+- Follow project documentation conventions; create extra docs only when justified. Dedicated changelogs and release notes may record history.
+
+## 6. Verification & Failures
+
+- Run relevant builds and focused tests for affected behavior and critical transitions; avoid redundant builds and unnecessary long-running processes. CI doesn't automatically replace useful local checks.
+- Start apps only when runtime verification is necessary for implementation, not merely to answer questions. Browser/desktop checks require section 7 permission.
+- Add/update behavior-change tests only with an existing suitable test project. Prefer focused unit tests over broad/brittle ones; use descriptive `Method_State_ExpectedResult` names.
+
+**Build failures and process conflicts:**
+
+1. A project dev process locks files or occupies a required port: may terminate that process and retry once. Never terminate unrelated processes or entire process groups.
+2. `NETSDK1004`: Run NuGet restore before rebuilding.
+3. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
+
+## 7. Computer & Browser
+
+- **Explicit permission required** to control the user's computer, interact with desktop apps, or perform browser visual checks. CSS/UI questions or explanations don't grant this permission.
+- Ordinary CLI commands, builds, and tests are allowed during authorized implementation, subject to these rules.
+
+## 8. Git & Worktrees
+
+**Before implementation:**
+
+- Fetch/check relevant remote changes and base branch; inspect unexpected repo/branch state before acting. Don't automatically pull, merge, or rebase into existing working branches; check newer remote commits before assuming requested changes are missing.
+- Use the assigned checkout unless told otherwise; never check out a branch occupied by another worktree.
+- Treat uncommitted changes you didn't create as another task's work. Never overwrite, reset, stash, clean, or disrupt them; stop/report if safe isolation is impossible.
+
+**Branches/commits:**
+
+- One branch per independent task; reuse it for continuations. Use an up-to-date configured task base, otherwise the primary branch (usually `main`). Prefer small, scoped logical commits.
+- Use descriptive lowercase kebab-case branch names with `feature/`, `fix/`, `refactor/`, `chore/`, or `docs/` prefixes; follow existing conventions, including `bugfix/`.
+- Never rewrite published history or force-push unless explicitly requested; **never force-push `main`/`develop`** or delete branches with unmerged work.
+
+### Adopted `main` / `develop` workflow only
+
+Don't introduce `develop` automatically into existing repos.
+
+| Branch | Role |
+| --- | --- |
+| `main` | Tested, release-ready production code |
+| `develop` | Development/integration base for completed tasks |
+| Task | Focused implementation from latest `develop` |
+
+Implement and validate on a task branch; propose integration into `develop`, preferably via PR (merge approval: section 9). Promote tested `develop` changes to `main` only for explicitly approved releases; deploy production from `main` only when authorized, recording the commit/tag.
+
+Direct production-branch pushes/merges and additional long-lived `prod`/`release` branches require approval. Urgent production fixes: branch from `main` as `hotfix/<name>`; later incorporate the approved fix into `develop`.
+
+## 9. PRs & Releases
+
+- Task-branch pushes and PR creation are allowed during authorized implementation unless instructed otherwise.
+- **Every PR merge requires explicit approval**, including into `develop`. Prefer merge commits; squash/rebase only on request.
+- After merging, safely update the local target when applicable and report results.
+- Use proper GitHub Markdown: concise summary, readable bullets, and relevant validation. For exactly one Linear issue, include its ID in the title (`ABC-123: Description`); for multiple, list IDs at the end of the description.
+- Package version bumps require relevant release notes; for .NET, use appropriate project metadata (e.g. `.csproj` `PackageReleaseNotes`) when applicable.
+
+## 10. Precedence & Overrides
+
+- Repo-specific rules refine/override these defaults. Flag conflicts with approved architecture/scope or unresolved instructions before conflicting work.
+- Explicit user requests may temporarily override these or repo instructions, subject to higher-priority system/safety constraints. Limit the override to the stated task; defaults resume afterward.
+- Don't edit instruction files or governing configuration for temporary exceptions; permanent instruction changes require an explicit user request.
