@@ -26,7 +26,7 @@ Edit the variables at the top of `userChrome.css`:
 | `background-blur` | `24px` | Background Gaussian blur radius, including at rest; `0px` disables blur |
 | `background-rotation` | `180deg` | Blurred background rotation; `180deg` flips both axes, `0deg` restores the original orientation |
 | `hover-darkness` | `0.6` | Black background overlay on hover, from `0` (none) to `1` (opaque) |
-| `shadow-radius` | `22px` | Outer shadow blur radius; an inner shadow uses one third of this value |
+| `shadow-radius` | `36px` | Outer shadow blur radius; an inner shadow uses one third of this value |
 | `shadow-color` | `rgb(0 0 0 / 0.75)` | Resting shadow color and opacity |
 | `hover-shadow-color` | `transparent` | Hover shadow color; transparent fades it out as the overlay darkens |
 | `transition` | `180ms` | Effect duration |
