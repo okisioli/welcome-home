@@ -4,7 +4,8 @@
   --wh-essential-tile-ratio: 1 / 1; /* Use auto for Zen's original sizing. */
   --wh-essential-hover-zoom: 1.12;
   --wh-essential-hover-rotation: 10deg;
-  --wh-essential-hover-blur: 0.3px;
+  --wh-essential-background-blur: 24px;
+  --wh-essential-hover-darkness: 0.6;
   --wh-essential-transition: 180ms;
 }
 
@@ -43,8 +44,45 @@
   transform: scale(1) rotate(0deg) !important;
   filter: blur(0px) !important;
   transition:
-    transform var(--wh-essential-transition) ease,
-    filter var(--wh-essential-transition) ease !important;
+    transform var(--wh-essential-transition) ease !important;
+}
+
+/* Zen supplies this favicon variable on each Essential, including inactive ones. */
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  background: var(--zen-toolbar-element-bg) !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::before {
+  content: "" !important;
+  position: absolute !important;
+  /* Overscan prevents transparent blur edges from exposing the plain background. */
+  inset: calc(-2 * var(--wh-essential-background-blur)) !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: var(--zen-essential-tab-icon, none) center / 100% 100% no-repeat !important;
+  filter: blur(var(--wh-essential-background-blur)) !important;
+  z-index: 0 !important;
+  pointer-events: none;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  background: black !important;
+  filter: none !important;
+  opacity: 0;
+  z-index: 1 !important;
+  pointer-events: none;
+  transition: opacity var(--wh-essential-transition) ease !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-background::after {
+  opacity: var(--wh-essential-hover-darkness);
 }
 
 /* Position-based variety, rather than a new random angle on every hover. */
@@ -64,12 +102,12 @@
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
     transform: scale(var(--wh-essential-hover-zoom))
       rotate(calc(var(--wh-essential-hover-rotation) * var(--wh-essential-rotation-factor))) !important;
-    filter: blur(var(--wh-essential-hover-blur)) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image,
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::after {
     transition: none !important;
   }
 }

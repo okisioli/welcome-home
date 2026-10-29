@@ -1,6 +1,6 @@
 # Zen Essentials styling
 
-Larger Essential tab icons with a hover zoom, varied tilt, and subtle Gaussian blur. Regular pinned tabs and folders are outside this customization.
+Larger Essential icons on adjustable tiles with blurred favicon backgrounds. Hover zooms and tilts the sharp foreground icon while darkening only the background. Regular pinned tabs and folders are outside this customization.
 
 ## Install or update
 
@@ -23,13 +23,14 @@ Edit the variables at the top of `userChrome.css`:
 | `tile-ratio` | `1 / 1` | Tile width / height; try `3 / 2`, or `auto` for original sizing |
 | `hover-zoom` | `1.12` | Hover scale; `1` disables zoom |
 | `hover-rotation` | `10deg` | Maximum tilt magnitude; `0deg` disables rotation |
-| `hover-blur` | `0.3px` | Hover Gaussian blur radius; `0px` disables blur |
+| `background-blur` | `24px` | Background Gaussian blur radius, including at rest; `0px` disables blur |
+| `hover-darkness` | `0.6` | Black background overlay on hover, from `0` (none) to `1` (opaque) |
 | `transition` | `180ms` | Effect duration |
 
 Tiles fill their existing grid columns and grow vertically to match the ratio. Icon size plus padding is the minimum height, so very wide ratios in narrow columns can be constrained. Favicons stay square and centered.
 
-Tilt varies deterministically by icon position, not randomly per hover. Hover effects are disabled when the system requests reduced motion. Larger values may clip or overlap in a narrow sidebar; low-resolution favicons may look soft when enlarged.
+Tilt varies deterministically by icon position, not randomly per hover. Reduced motion disables zoom, rotation, and transitions; background darkening still applies instantly. Larger values may clip or overlap in a narrow sidebar; low-resolution favicons may look soft when enlarged.
 
-Zen's own favicon-based selected Essential background can be enabled separately with `zen.theme.essentials-favicon-bg` in `about:config`.
+The background uses Zen's `--zen-essential-tab-icon` on all Essentials and overrides its selected-tab background treatment. No change to `zen.theme.essentials-favicon-bg` is needed. Missing or transparent favicons may leave some plain background visible; foreground icons are never intentionally blurred.
 
 Selectors were checked against Zen's upstream styles; appearance still needs a check in your installed version. If nothing changes, check the active profile, filename (not `.css.txt`), preference, and conflicting Zen Mods or custom CSS.
