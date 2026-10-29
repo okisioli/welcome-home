@@ -6,6 +6,9 @@
   --wh-essential-hover-rotation: 10deg;
   --wh-essential-background-blur: 24px;
   --wh-essential-hover-darkness: 0.6;
+  --wh-essential-shadow-radius: 22px;
+  --wh-essential-shadow-color: rgb(0 0 0 / 0.75);
+  --wh-essential-hover-shadow-color: transparent;
   --wh-essential-transition: 180ms;
 }
 
@@ -15,6 +18,14 @@
   --wh-essential-rotation-factor: 1;
   min-height: var(--tab-min-height) !important;
   align-self: start !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"],
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack,
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content,
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack,
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+  cursor: pointer !important;
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack {
@@ -42,9 +53,19 @@
   margin: 0 !important;
   transform-origin: center;
   transform: scale(1) rotate(0deg) !important;
-  filter: blur(0px) !important;
+  /* Zero offsets cast the shadow evenly around the favicon's silhouette. */
+  filter:
+    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) var(--wh-essential-shadow-color))
+    drop-shadow(0 0 var(--wh-essential-shadow-radius) var(--wh-essential-shadow-color)) !important;
   transition:
-    transform var(--wh-essential-transition) ease !important;
+    transform var(--wh-essential-transition) ease,
+    filter var(--wh-essential-transition) ease !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+  filter:
+    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) var(--wh-essential-hover-shadow-color))
+    drop-shadow(0 0 var(--wh-essential-shadow-radius) var(--wh-essential-hover-shadow-color)) !important;
 }
 
 /* Zen supplies this favicon variable on each Essential, including inactive ones. */
