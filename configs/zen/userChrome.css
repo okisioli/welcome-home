@@ -6,19 +6,44 @@
   --wh-essential-hover-rotation: 10deg;
   --wh-essential-background-blur: 24px;
   --wh-essential-background-rotation: 180deg;
+  --wh-essential-idle-darkness: 0.15;
   --wh-essential-hover-darkness: 0.6;
+  --wh-essential-middle-opacity: 0.65; /* 0 disables the middle layer. */
+  --wh-essential-middle-hover-opacity: 0.65;
+  --wh-essential-middle-blur: 24px;
+  --wh-essential-middle-rotation-offset: 180deg; /* Relative to bottom rotation. */
+  --wh-essential-middle-blend-mode: multiply;
+  --wh-essential-middle-mask-radius: 70px;
+  --wh-essential-middle-mask-core: 0%;
+  --wh-essential-middle-mask-edge: 100%;
+  --wh-essential-middle-mask: radial-gradient(circle var(--wh-essential-middle-mask-radius) at center,
+    black var(--wh-essential-middle-mask-core), transparent var(--wh-essential-middle-mask-edge)); /* none disables masking. */
+  --wh-essential-shadow-strength: 0; /* 0 disables the old shadow; 1 restores it. */
   --wh-essential-shadow-radius: 36px;
   --wh-essential-shadow-color: rgb(0 0 0 / 0.75);
   --wh-essential-hover-shadow-color: transparent;
   --wh-essential-transition: 180ms;
 }
 
+/* Register the internal overlay amount so idle/hover darkening can interpolate. */
+@property --wh-essential-current-darkness {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Direct-child selectors keep Glance previews and their icons unchanged. */
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] {
   --tab-min-height: calc(var(--wh-essential-icon-size) + 2 * var(--wh-essential-padding));
   --wh-essential-rotation-factor: 1;
+  --wh-essential-current-darkness: var(--wh-essential-idle-darkness);
   min-height: var(--tab-min-height) !important;
   align-self: start !important;
+  transition: --wh-essential-current-darkness var(--wh-essential-transition) ease;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover {
+  --wh-essential-current-darkness: var(--wh-essential-hover-darkness);
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"],
@@ -56,8 +81,8 @@
   transform: scale(1) rotate(0deg) !important;
   /* Zero offsets cast the shadow evenly around the favicon's silhouette. */
   filter:
-    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) var(--wh-essential-shadow-color))
-    drop-shadow(0 0 var(--wh-essential-shadow-radius) var(--wh-essential-shadow-color)) !important;
+    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) color-mix(in srgb, var(--wh-essential-shadow-color) calc(100% * var(--wh-essential-shadow-strength)), transparent))
+    drop-shadow(0 0 var(--wh-essential-shadow-radius) color-mix(in srgb, var(--wh-essential-shadow-color) calc(100% * var(--wh-essential-shadow-strength)), transparent)) !important;
   transition:
     transform var(--wh-essential-transition) ease,
     filter var(--wh-essential-transition) ease !important;
@@ -65,8 +90,8 @@
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
   filter:
-    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) var(--wh-essential-hover-shadow-color))
-    drop-shadow(0 0 var(--wh-essential-shadow-radius) var(--wh-essential-hover-shadow-color)) !important;
+    drop-shadow(0 0 calc(var(--wh-essential-shadow-radius) / 3) color-mix(in srgb, var(--wh-essential-hover-shadow-color) calc(100% * var(--wh-essential-shadow-strength)), transparent))
+    drop-shadow(0 0 var(--wh-essential-shadow-radius) color-mix(in srgb, var(--wh-essential-hover-shadow-color) calc(100% * var(--wh-essential-shadow-strength)), transparent)) !important;
 }
 
 /* Zen supplies this favicon variable on each Essential, including inactive ones. */
@@ -84,7 +109,10 @@
   inset: calc(-2 * var(--wh-essential-background-blur)) !important;
   margin: 0 !important;
   border-radius: 0 !important;
-  background: var(--zen-essential-tab-icon, none) center / 100% 100% no-repeat !important;
+  /* The black paint layer sits above the bottom favicon, below the middle one. */
+  background:
+    linear-gradient(rgb(0 0 0 / var(--wh-essential-current-darkness)), rgb(0 0 0 / var(--wh-essential-current-darkness))) center / 100% 100% no-repeat,
+    var(--zen-essential-tab-icon, none) center / 100% 100% no-repeat !important;
   filter: blur(var(--wh-essential-background-blur)) !important;
   transform: rotate(var(--wh-essential-background-rotation)) !important;
   z-index: 0 !important;
@@ -94,18 +122,22 @@
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::after {
   content: "" !important;
   position: absolute !important;
-  inset: 0 !important;
+  inset: calc(-2 * var(--wh-essential-middle-blur)) !important;
   margin: 0 !important;
-  background: black !important;
-  filter: none !important;
-  opacity: 0;
+  border-radius: 0 !important;
+  background: var(--zen-essential-tab-icon, none) center / 100% 100% no-repeat !important;
+  filter: blur(var(--wh-essential-middle-blur)) !important;
+  transform: rotate(calc(var(--wh-essential-background-rotation) + var(--wh-essential-middle-rotation-offset))) !important;
+  mask-image: var(--wh-essential-middle-mask);
+  mix-blend-mode: var(--wh-essential-middle-blend-mode);
+  opacity: var(--wh-essential-middle-opacity);
   z-index: 1 !important;
   pointer-events: none;
   transition: opacity var(--wh-essential-transition) ease !important;
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-background::after {
-  opacity: var(--wh-essential-hover-darkness);
+  opacity: var(--wh-essential-middle-hover-opacity);
 }
 
 /* Position-based variety, rather than a new random angle on every hover. */
@@ -129,6 +161,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"],
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image,
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::after {
     transition: none !important;
