@@ -37,3 +37,30 @@
     transform var(--wh-essential-transition) ease,
     filter var(--wh-essential-transition) ease !important;
 }
+
+/* Position-based variety, rather than a new random angle on every hover. */
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:nth-child(2n) {
+  --wh-essential-rotation-factor: -0.7;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:nth-child(3n) {
+  --wh-essential-rotation-factor: 0.5;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:nth-child(5n) {
+  --wh-essential-rotation-factor: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+    transform: scale(var(--wh-essential-hover-zoom))
+      rotate(calc(var(--wh-essential-hover-rotation) * var(--wh-essential-rotation-factor))) !important;
+    filter: blur(var(--wh-essential-hover-blur)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+    transition: none !important;
+  }
+}
