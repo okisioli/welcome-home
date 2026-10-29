@@ -1,0 +1,39 @@
+:root {
+  --wh-essential-icon-size: 30px;
+  --wh-essential-padding: 4px;
+  --wh-essential-hover-zoom: 1.12;
+  --wh-essential-hover-rotation: 10deg;
+  --wh-essential-hover-blur: 0.3px;
+  --wh-essential-transition: 180ms;
+}
+
+/* Direct-child selectors keep Glance previews and their icons unchanged. */
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] {
+  --tab-min-height: calc(var(--wh-essential-icon-size) + 2 * var(--wh-essential-padding));
+  --wh-essential-rotation-factor: 1;
+  min-height: var(--tab-min-height) !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content {
+  padding: var(--wh-essential-padding) !important;
+  justify-content: center !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack {
+  width: var(--wh-essential-icon-size) !important;
+  height: var(--wh-essential-icon-size) !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image {
+  width: var(--wh-essential-icon-size) !important;
+  height: var(--wh-essential-icon-size) !important;
+  margin: 0 !important;
+  transform-origin: center;
+  transform: scale(1) rotate(0deg) !important;
+  filter: blur(0px) !important;
+  transition:
+    transform var(--wh-essential-transition) ease,
+    filter var(--wh-essential-transition) ease !important;
+}
