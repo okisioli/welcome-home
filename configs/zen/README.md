@@ -21,6 +21,8 @@ Edit the variables at the top of `userChrome.css`:
 | `icon-size` | `30px` | Resting icon size, about twice a standard 16px favicon |
 | `padding` | `4px` | Space around the icon |
 | `tile-ratio` | `1 / 1` | Tile width / height; try `3 / 2`, or `auto` for original sizing |
+| `border-only` | `0` | Toggle: `0` keeps the filled background; `1` cuts out the center, leaving a colored tile border |
+| `border-width` | `3px` | Border thickness when border-only is `1` |
 | `hover-zoom` | `1.12` | Hover scale; `1` disables zoom |
 | `hover-rotation` | `10deg` | Maximum tilt magnitude; `0deg` disables rotation |
 | `background-blur` | `24px` | Background Gaussian blur radius, including at rest; `0px` disables blur |
@@ -43,6 +45,8 @@ Edit the variables at the top of `userChrome.css`:
 | `transition` | `180ms` | Effect duration |
 
 Tiles fill their existing grid columns and grow vertically to match the ratio. Icon size plus padding is the minimum height, so very wide ratios in narrow columns can be constrained. Favicons stay square and centered.
+
+To try the border, set `--wh-essential-border-only: 1` at the top of the CSS. Set it back to `0` to restore the filled background. This masks the combined blurred layers after blending, preserving their colors and hover changes around the tile's outer edge. The center reveals the sidebar behind the sharp favicon. The optional foreground shadow remains independently controlled by `shadow-strength` (off by default).
 
 Tilt varies deterministically by icon position, not randomly per hover. Reduced motion disables zoom, rotation, and transitions; background darkening and the shadow change still apply instantly. Larger values may clip or overlap in a narrow sidebar; low-resolution favicons may look soft when enlarged.
 

@@ -2,6 +2,8 @@
   --wh-essential-icon-size: 30px;
   --wh-essential-padding: 4px;
   --wh-essential-tile-ratio: 1 / 1; /* Use auto for Zen's original sizing. */
+  --wh-essential-border-only: 0; /* 0 = filled background, 1 = border only. */
+  --wh-essential-border-width: 3px;
   --wh-essential-hover-zoom: 1.12;
   --wh-essential-hover-rotation: 10deg;
   --wh-essential-background-blur: 24px;
@@ -100,6 +102,17 @@
   isolation: isolate;
   overflow: hidden !important;
   background: var(--zen-toolbar-element-bg) !important;
+  /* Mask the composited background, leaving the sharp sibling icon untouched.
+     The first mask cuts out the center only when border-only is 1. */
+  box-sizing: border-box !important;
+  padding: calc(var(--wh-essential-border-width) * var(--wh-essential-border-only)) !important;
+  mask-image:
+    linear-gradient(rgb(0 0 0 / var(--wh-essential-border-only)), rgb(0 0 0 / var(--wh-essential-border-only))),
+    linear-gradient(black, black) !important;
+  mask-origin: content-box, border-box !important;
+  mask-clip: content-box, border-box !important;
+  mask-repeat: no-repeat !important;
+  mask-composite: exclude !important;
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::before {
