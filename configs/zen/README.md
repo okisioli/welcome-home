@@ -24,6 +24,7 @@ Edit the variables at the top of `userChrome.css`:
 | `hover-zoom` | `1.12` | Hover scale; `1` disables zoom |
 | `hover-rotation` | `10deg` | Maximum tilt magnitude; `0deg` disables rotation |
 | `background-blur` | `24px` | Background Gaussian blur radius, including at rest; `0px` disables blur |
+| `background-rotation` | `180deg` | Blurred background rotation; `180deg` flips both axes, `0deg` restores the original orientation |
 | `hover-darkness` | `0.6` | Black background overlay on hover, from `0` (none) to `1` (opaque) |
 | `shadow-radius` | `22px` | Outer shadow blur radius; an inner shadow uses one third of this value |
 | `shadow-color` | `rgb(0 0 0 / 0.75)` | Resting shadow color and opacity |
