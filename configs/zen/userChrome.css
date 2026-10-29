@@ -4,6 +4,7 @@
   --wh-essential-tile-ratio: 1 / 1; /* Use auto for Zen's original sizing. */
   --wh-essential-border-only: 1; /* 0 = filled background, 1 = border only. */
   --wh-essential-border-width: 2px;
+  --wh-essential-border-hover-fill: 1; /* 1 reveals the center on hover; 0 keeps the border only. */
   --wh-essential-hover-zoom: 1.12;
   --wh-essential-hover-rotation: 10deg;
   --wh-essential-background-blur: 24px;
@@ -34,6 +35,12 @@
   initial-value: 0;
 }
 
+@property --wh-essential-current-cutout {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* Direct-child selectors keep Glance previews and their icons unchanged. */
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] {
   --tab-min-height: calc(var(--wh-essential-icon-size) + 2 * var(--wh-essential-padding));
@@ -45,7 +52,10 @@
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover {
-  --wh-essential-current-darkness: var(--wh-essential-hover-darkness);
+  /* Border mode keeps its resting colors while only the center is revealed. */
+  --wh-essential-current-darkness: calc(
+    var(--wh-essential-idle-darkness) * var(--wh-essential-border-only) +
+    var(--wh-essential-hover-darkness) * (1 - var(--wh-essential-border-only)));
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"],
@@ -102,17 +112,22 @@
   isolation: isolate;
   overflow: hidden !important;
   background: var(--zen-toolbar-element-bg) !important;
-  /* Mask the composited background, leaving the sharp sibling icon untouched.
-     The first mask cuts out the center only when border-only is 1. */
+  /* Keep padding fixed during the reveal so the border and image never shift. */
+  --wh-essential-current-cutout: var(--wh-essential-border-only);
   box-sizing: border-box !important;
   padding: calc(var(--wh-essential-border-width) * var(--wh-essential-border-only)) !important;
   mask-image:
-    linear-gradient(rgb(0 0 0 / var(--wh-essential-border-only)), rgb(0 0 0 / var(--wh-essential-border-only))),
+    linear-gradient(rgb(0 0 0 / var(--wh-essential-current-cutout)), rgb(0 0 0 / var(--wh-essential-current-cutout))),
     linear-gradient(black, black) !important;
   mask-origin: content-box, border-box !important;
   mask-clip: content-box, border-box !important;
   mask-repeat: no-repeat !important;
   mask-composite: exclude !important;
+  transition: --wh-essential-current-cutout var(--wh-essential-transition) ease !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-background {
+  --wh-essential-current-cutout: calc(var(--wh-essential-border-only) * (1 - var(--wh-essential-border-hover-fill)));
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::before {
@@ -150,7 +165,9 @@
 }
 
 #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"]:hover > .tab-stack > .tab-background::after {
-  opacity: var(--wh-essential-middle-hover-opacity);
+  opacity: calc(
+    var(--wh-essential-middle-opacity) * var(--wh-essential-border-only) +
+    var(--wh-essential-middle-hover-opacity) * (1 - var(--wh-essential-border-only)));
 }
 
 /* Position-based variety, rather than a new random angle on every hover. */
@@ -175,6 +192,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"],
+  #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background,
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-content > .tab-icon-stack > .tab-icon-image,
   #tabbrowser-tabs .tabbrowser-tab[zen-essential="true"] > .tab-stack > .tab-background::after {
     transition: none !important;
