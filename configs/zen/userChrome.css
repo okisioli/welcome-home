@@ -1,9 +1,9 @@
 :root {
-  --wh-essential-icon-size: 30px;
+  --wh-essential-icon-size: 20px;
   --wh-essential-padding: 4px;
   --wh-essential-tile-ratio: 1 / 1; /* Use auto for Zen's original sizing. */
-  --wh-essential-border-only: 0; /* 0 = filled background, 1 = border only. */
-  --wh-essential-border-width: 3px;
+  --wh-essential-border-only: 1; /* 0 = filled background, 1 = border only. */
+  --wh-essential-border-width: 2px;
   --wh-essential-hover-zoom: 1.12;
   --wh-essential-hover-rotation: 10deg;
   --wh-essential-background-blur: 24px;
