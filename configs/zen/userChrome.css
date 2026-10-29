@@ -8,13 +8,13 @@
   --wh-essential-background-rotation: 180deg;
   --wh-essential-idle-darkness: 0.15;
   --wh-essential-hover-darkness: 0.6;
-  --wh-essential-middle-opacity: 0.65; /* 0 disables the middle layer. */
-  --wh-essential-middle-hover-opacity: 0.65;
+  --wh-essential-middle-opacity: 1; /* 0 disables the middle layer. */
+  --wh-essential-middle-hover-opacity: 1;
   --wh-essential-middle-blur: 24px;
   --wh-essential-middle-rotation-offset: 180deg; /* Relative to bottom rotation. */
-  --wh-essential-middle-blend-mode: multiply;
+  --wh-essential-middle-blend-mode: color-burn; /* Also try hard-light, difference, or multiply. */
   --wh-essential-middle-mask-radius: 70px;
-  --wh-essential-middle-mask-core: 0%;
+  --wh-essential-middle-mask-core: 35%;
   --wh-essential-middle-mask-edge: 100%;
   --wh-essential-middle-mask: radial-gradient(circle var(--wh-essential-middle-mask-radius) at center,
     black var(--wh-essential-middle-mask-core), transparent var(--wh-essential-middle-mask-edge)); /* none disables masking. */
