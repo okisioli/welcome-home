@@ -20,10 +20,13 @@ Edit the variables at the top of `userChrome.css`:
 | --- | --- | --- |
 | `icon-size` | `30px` | Resting icon size, about twice a standard 16px favicon |
 | `padding` | `4px` | Space around the icon |
+| `tile-ratio` | `1 / 1` | Tile width / height; try `3 / 2`, or `auto` for original sizing |
 | `hover-zoom` | `1.12` | Hover scale; `1` disables zoom |
 | `hover-rotation` | `10deg` | Maximum tilt magnitude; `0deg` disables rotation |
 | `hover-blur` | `0.3px` | Hover Gaussian blur radius; `0px` disables blur |
 | `transition` | `180ms` | Effect duration |
+
+Tiles fill their existing grid columns and grow vertically to match the ratio. Icon size plus padding is the minimum height, so very wide ratios in narrow columns can be constrained. Favicons stay square and centered.
 
 Tilt varies deterministically by icon position, not randomly per hover. Hover effects are disabled when the system requests reduced motion. Larger values may clip or overlap in a narrow sidebar; low-resolution favicons may look soft when enlarged.
 
