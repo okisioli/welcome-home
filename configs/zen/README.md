@@ -1,0 +1,32 @@
+# Zen Essentials styling
+
+Larger Essential tab icons with a hover zoom, varied tilt, and subtle Gaussian blur. Regular pinned tabs and folders are outside this customization.
+
+## Install or update
+
+1. In Zen, open `about:support` and choose **Open Profile Folder**.
+2. Create a `chrome` folder inside that profile if it does not exist.
+3. Copy this `userChrome.css` into `chrome/userChrome.css`. Back up an existing file first; if it contains other customizations, append these styles instead of replacing it.
+4. In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`.
+5. Fully quit and reopen Zen. Repeat the copy and restart after editing the repository file.
+
+To remove, delete these styles from the profile copy and restart Zen.
+
+## Adjust
+
+Edit the variables at the top of `userChrome.css`:
+
+| Variable suffix (`--wh-essential-…`) | Default | Meaning |
+| --- | --- | --- |
+| `icon-size` | `30px` | Resting icon size, about twice a standard 16px favicon |
+| `padding` | `4px` | Space around the icon |
+| `hover-zoom` | `1.12` | Hover scale; `1` disables zoom |
+| `hover-rotation` | `10deg` | Maximum tilt magnitude; `0deg` disables rotation |
+| `hover-blur` | `0.3px` | Hover Gaussian blur radius; `0px` disables blur |
+| `transition` | `180ms` | Effect duration |
+
+Tilt varies deterministically by icon position, not randomly per hover. Hover effects are disabled when the system requests reduced motion. Larger values may clip or overlap in a narrow sidebar; low-resolution favicons may look soft when enlarged.
+
+Zen's own favicon-based selected Essential background can be enabled separately with `zen.theme.essentials-favicon-bg` in `about:config`.
+
+Selectors were checked against Zen's upstream styles; appearance still needs a check in your installed version. If nothing changes, check the active profile, filename (not `.css.txt`), preference, and conflicting Zen Mods or custom CSS.
