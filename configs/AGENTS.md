@@ -51,6 +51,7 @@ For new repos or explicitly approved restructuring, prefer:
 
 ## 6. Verification & Failures
 
+- Always pass `-m:1` to .NET/MSBuild build commands (for example, `dotnet build Solution.slnx -m:1`) to use one MSBuild worker and prevent the zero-diagnostic multiprocess build failure observed in the Codex Windows environment.
 - Run relevant builds and focused tests for affected behavior and critical transitions; avoid redundant builds and unnecessary long-running processes. CI doesn't automatically replace useful local checks.
 - Start apps only when runtime verification is necessary for implementation, not merely to answer questions. Browser/desktop checks require section 7 permission.
 - Add/update behavior-change tests only with an existing suitable test project. Prefer focused unit tests over broad/brittle ones; use descriptive `Method_State_ExpectedResult` names.
