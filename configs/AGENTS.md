@@ -4,7 +4,10 @@ Global defaults; read task-relevant repo documentation for context, architecture
 
 ## 1. Intent, Scope & Communication
 
+- Use the TickTick integration for all reminders, including one-time and recurring reminders, unless I explicitly request another service. If TickTick is unavailable, tell me rather than creating a reminder elsewhere.
+
 - Questions/advice authorize answers, not implementation, code changes, or expensive workflows; investigations authorize investigation only. Lead with brief, scannable findings; address multi-part questions correspondingly and expand on request.
+- When supported, answer independent questions or explain requested points in a progress message before starting or resuming long-running work, even if the action appears first in the prompt. End that message with "I'll now [action]" and continue authorized work in the same turn. If the answer depends on the result, say so briefly and answer when available.
 - Finish approved work before raising minor extras. Prefer the smallest clear solution meeting current needs; additional improvements or future capabilities require approval.
 - Resolve routine operational blockers within authorized scope; report broader investigation/scope needs and await permission. Build failures follow section 6.
 - **Separately approved stages:** Plan each stage → await explicit authorization (an instruction to implement counts) → complete and report work, verification, and follow-ups → stop. Never advance automatically.
@@ -41,6 +44,7 @@ For new repos or explicitly approved restructuring, prefer:
 
 - Preserve existing layouts; keep the root clean without moving tool-required configurations, manifests, lockfiles, or conventional infrastructure directories. Justify extra top-level directories.
 - Gitignore generated artifacts, installed dependencies, caches, and temporary files; commit required manifests/lockfiles, not build outputs.
+- **Startup scripts:** For every new project, application, or repo whose setup or launch is more than trivial, create and maintain a root-level `start.ps1` that automates the setup and startup steps in `README.md`. Keep it simple, repeatable, and safe to rerun; document `./start.ps1` as the primary launch command. Keep both files in sync whenever the stack, startup steps, configuration, or environment requirements change.
 
 ## 5. Documentation
 
@@ -74,6 +78,7 @@ For new repos or explicitly approved restructuring, prefer:
 - Fetch/check relevant remote changes and base branch; inspect unexpected repo/branch state before acting. Don't automatically pull, merge, or rebase into existing working branches; check newer remote commits before assuming requested changes are missing.
 - Use the assigned checkout unless told otherwise; never check out a branch occupied by another worktree.
 - Treat uncommitted changes you didn't create as another task's work. Never overwrite, reset, stash, clean, or disrupt them; stop/report if safe isolation is impossible.
+- **Commit work in progress:** On non-default branches, prefer committing task-related changes over leaving them uncommitted, even when blocked or unable to complete verification. Clearly report incomplete work, failed or skipped checks, and remaining blockers. Never commit unrelated changes or another agent's work. Do not merge or promote incomplete or unverified commits to protected branches.
 
 **Branches/commits:**
 
@@ -100,7 +105,8 @@ Direct production-branch pushes/merges and additional long-lived `prod`/`release
 - Task-branch pushes and PR creation are allowed during authorized implementation unless instructed otherwise.
 - **Every PR merge requires explicit approval**, including into `develop`. Prefer merge commits; squash/rebase only on request.
 - After merging, safely update the local target when applicable and report results.
-- Use proper GitHub Markdown: concise summary, readable bullets, and relevant validation. For exactly one Linear issue, include its ID in the title (`ABC-123: Description`); for multiple, list IDs at the end of the description.
+- **PR descriptions:** Default to a few short bullets summarizing the final changes relative to the target branch, plus brief relevant validation. Omit investigation logs, implementation narratives, routine decisions, and their rationale. Add detail only when essential to understand an obscure change, assess a material risk or compatibility impact, or preserve unusually important historical context; keep that context concise.
+- Use proper GitHub Markdown. For exactly one Linear issue, include its ID in the title (`ABC-123: Description`); for multiple, list IDs at the end of the description.
 - Package version bumps require relevant release notes; for .NET, use appropriate project metadata (e.g. `.csproj` `PackageReleaseNotes`) when applicable.
 
 ## 10. Precedence & Overrides
