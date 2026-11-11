@@ -1,3 +1,6 @@
+x-setup-ports:
+  N8N_PORT: &n8n-host-port "${N8N_PORT:-5678}"
+
 services:
   n8n:
     image: node:24.18.0-bookworm-slim
@@ -21,7 +24,8 @@ services:
         echo "ffmpeg: $(ffmpeg -version | head -n 1)"
         exec tini -- n8n
     ports:
-      - "${N8N_PORT:-5678}:5678"
+      - target: 5678
+        published: *n8n-host-port
     environment:
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Europe/Bratislava}
       - TZ=${TZ:-Europe/Bratislava}
