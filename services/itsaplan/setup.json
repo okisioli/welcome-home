@@ -1,0 +1,42 @@
+[
+  {
+    "name": "API_URL",
+    "prompt": "Public HTTPS API origin, e.g. https://plan-api.example.com (same registrable domain as APP_URL)",
+    "pattern": "^https://[^/\\s?#]+(?:/[^\\s?#]*)?$"
+  },
+  {
+    "name": "APP_URL",
+    "prompt": "Public HTTPS web origin, e.g. https://plan.example.com (no trailing slash)",
+    "pattern": "^https://[^/\\s?#]+$"
+  },
+  {
+    "name": "POSTGRES_PASSWORD",
+    "prompt": "Paste an independently generated 64-character hexadecimal secret (URL-safe)",
+    "secret": true,
+    "pattern": "^[0-9a-fA-F]{64}$"
+  },
+  {
+    "name": "BETTER_AUTH_SECRET",
+    "prompt": "Paste an independently generated secret of at least 32 characters",
+    "secret": true,
+    "pattern": "^.{32,}$"
+  },
+  {
+    "name": "APP_ENCRYPTION_KEY",
+    "prompt": "Paste an independently generated secret of at least 32 characters; retain it for restores",
+    "secret": true,
+    "pattern": "^.{32,}$"
+  },
+  {
+    "name": "S3_ACCESS_KEY_ID",
+    "prompt": "RustFS username, more than three characters [itsaplan]",
+    "default": "itsaplan",
+    "pattern": "^.{4,}$"
+  },
+  {
+    "name": "S3_SECRET_ACCESS_KEY",
+    "prompt": "Paste an independently generated secret of at least 32 characters",
+    "secret": true,
+    "pattern": "^.{32,}$"
+  }
+]

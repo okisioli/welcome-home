@@ -3,6 +3,88 @@ param()
 
 $ErrorActionPreference = 'Stop'
 
+function Get-ComposeArguments {
+    param([string]$ComposeName)
+
+    $arguments = @('compose', '-f', $ComposeName)
+    foreach ($envFile in @('.env', '.env.local')) {
+        if (Test-Path -LiteralPath $envFile -PathType Leaf) {
+            $arguments += @('--env-file', $envFile)
+        }
+    }
+    return $arguments
+}
+
+function Initialize-ServiceEnvironment {
+    param([string]$ComposeName)
+
+    if (-not (Test-Path -LiteralPath 'setup.json' -PathType Leaf)) {
+        return
+    }
+    $settings = Get-Content -Raw -LiteralPath 'setup.json' | ConvertFrom-Json
+    $composeArgs = Get-ComposeArguments -ComposeName $ComposeName
+    # Let Compose resolve existing dotenv values without evaluating required expressions yet.
+    $environmentLines = & docker @composeArgs config --environment --no-interpolate --no-normalize --no-consistency
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Docker Compose could not read the existing environment settings.'
+    }
+    $environmentValues = @{}
+    foreach ($line in $environmentLines) {
+        if ($line -match '^([^=]+)=(.*)$') {
+            $environmentValues[$Matches[1]] = $Matches[2]
+        }
+    }
+
+    foreach ($setting in $settings) {
+        if (-not [string]::IsNullOrWhiteSpace($environmentValues[$setting.name])) {
+            continue
+        }
+        # An exported empty value would override even a newly saved local value.
+        if ($null -ne [Environment]::GetEnvironmentVariable($setting.name)) {
+            throw "Remove the empty shell environment variable $($setting.name), then retry."
+        }
+        while ($true) {
+            $prompt = "$($setting.name): $($setting.prompt)"
+            if ($setting.secret) {
+                $secureValue = Read-Host $prompt -AsSecureString
+                $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureValue)
+                try {
+                    $value = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+                }
+                finally {
+                    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+                    $secureValue.Dispose()
+                }
+            }
+            else {
+                $value = (Read-Host $prompt).Trim()
+                if ($value -eq '' -and $setting.default) {
+                    $value = $setting.default
+                }
+            }
+            if (-not [string]::IsNullOrWhiteSpace($value) -and
+                $value -notmatch '[\r\n]' -and
+                (-not $setting.pattern -or $value -cmatch $setting.pattern)) {
+                break
+            }
+            Write-Warning "Enter a nonempty, single-line value. $($setting.prompt)"
+        }
+
+        # Single quotes keep dollar signs literal in Compose dotenv files.
+        $entry = $setting.name + "='" + $value.Replace("'", "\'") + "'"
+        $localPath = Join-Path (Get-Location).Path '.env.local'
+        $localLines = @()
+        if (Test-Path -LiteralPath $localPath -PathType Leaf) {
+            $localLines = @(Get-Content -LiteralPath $localPath)
+        }
+        $assignment = '^\s*(?:export\s+)?' + [regex]::Escape($setting.name) + '\s*[=:]'
+        $localLines = @($localLines | Where-Object { $_ -notmatch $assignment }) + $entry
+        [IO.File]::WriteAllLines($localPath, [string[]]$localLines, [Text.UTF8Encoding]::new($false))
+        $value = $null
+        $entry = $null
+    }
+}
+
 function Start-ComposeProject {
     param([System.IO.FileInfo]$ComposeFile)
 
@@ -13,7 +95,8 @@ function Start-ComposeProject {
     $originalPortValues = @{}
     Push-Location -LiteralPath $ComposeFile.DirectoryName
     try {
-        $composeArgs = @('compose', '-f', $ComposeFile.Name)
+        Initialize-ServiceEnvironment -ComposeName $ComposeFile.Name
+        $composeArgs = Get-ComposeArguments -ComposeName $ComposeFile.Name
         $json = & docker @composeArgs config --format json
         if ($LASTEXITCODE -ne 0) {
             throw 'Docker Compose could not read the configuration.'
