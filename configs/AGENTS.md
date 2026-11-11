@@ -1,10 +1,11 @@
-# Global Agent Instructions
+﻿# Global Agent Instructions
 
 Global defaults; read task-relevant repo documentation for context, architecture, and workflows.
 
 ## 1. Intent, Scope & Communication
 
 - Use the TickTick integration for all reminders, including one-time and recurring reminders, unless I explicitly request another service. If TickTick is unavailable, tell me rather than creating a reminder elsewhere.
+- When creating any TickTick task, include the originating project name, chat title, and a deep link that opens the chat in Codex or ChatGPT Work in the task description. Use the private app link when available. If the chat has no project, write `Project: None`. Preserve any other requested description content.
 
 - Questions/advice authorize answers, not implementation, code changes, or expensive workflows; investigations authorize investigation only. Lead with brief, scannable findings; address multi-part questions correspondingly and expand on request.
 - When supported, answer independent questions or explain requested points in a progress message before starting or resuming long-running work, even if the action appears first in the prompt. End that message with "I'll now [action]" and continue authorized work in the same turn. If the answer depends on the result, say so briefly and answer when available.
@@ -64,7 +65,8 @@ For new repos or explicitly approved restructuring, prefer:
 
 1. A project dev process locks files or occupies a required port: may terminate that process and retry once. Never terminate unrelated processes or entire process groups.
 2. `NETSDK1004`: Run NuGet restore before rebuilding.
-3. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
+3. If a build reports failure with 0 warnings, 0 errors, and no actionable diagnostics: report the result and leave build verification to the user. Do not investigate or retry, and do not claim the build passed. Continue any remaining authorized work.
+4. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
 
 ## 7. Computer & Browser
 
