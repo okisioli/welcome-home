@@ -50,6 +50,7 @@ For new repos or explicitly approved restructuring, prefer:
 ## 5. Documentation
 
 - **`README.md`:** Concise developer onboarding: project purpose, prerequisites, setup, environment variables, build/run/test commands, ports, and essential troubleshooting. Not an implementation diary or exhaustive application manual.
+- **Public .NET libraries:** A GitHub Actions workflow that publishes packages to `nuget.org` identifies a public library repository. Apply this convention to existing and new repositories, including during setup when NuGet.org publishing is planned. Keep the root `README.md` focused on the library's purpose, a package-and-purpose table, a short feature overview where useful, and essential onboarding links. Put API behavior, defaults, constraints, exceptions, and usage examples in XML documentation on the relevant members or types so consumers can discover them on demand. Generate and include the XML documentation alongside the assemblies in NuGet packages. When moving existing API guidance out of a README, commit the XML documentation separately from the README changes.
 - **`docs/ARCHITECTURE.md`:** Create or maintain when complexity warrants it. Concisely describe the *current* system's components, responsibilities, dependencies, data flow, and constraints; include only architectural decisions still relevant to the current design. Distinguish proposals from approved requirements.
 - **Keep living documentation current and selective.** Update it only for material changes to setup, operation, architecture, or developer understanding. Replace outdated text rather than append history; omit abandoned approaches, lengthy rationale, trivial UI behavior, and routine implementation details.
 - Follow project documentation conventions; create extra docs only when justified. Dedicated changelogs and release notes may record history.
@@ -116,3 +117,12 @@ Direct production-branch pushes/merges and additional long-lived `prod`/`release
 - Repo-specific rules refine/override these defaults. Flag conflicts with approved architecture/scope or unresolved instructions before conflicting work.
 - Explicit user requests may temporarily override these or repo instructions, subject to higher-priority system/safety constraints. Limit the override to the stated task; defaults resume afterward.
 - Don't edit instruction files or governing configuration for temporary exceptions; permanent instruction changes require an explicit user request.
+
+
+## 11. Subtitle Translation
+
+These rules apply to subtitle work across languages, media types, and subtitle sources.
+
+- **Unclear wording:** If auto-generated captions and any available audio leave an isolated word or short phrase unclear, omit it or rephrase around it using the meaning supported by context. Use a likely reading when the context supports it. Skip the passage if too little meaning survives to subtitle it reliably. Keep uncertainty markers such as `[unclear]` and `(unintelligible)` out of the subtitles. Ask only when the ambiguity materially affects the meaning.
+- **Profanity and slurs:** In subtitle translations, preserve the meaning, target, and force of profanity and slurs actually present in the source. Use the closest natural equivalent in the target language, or retain the original term if that best conveys the meaning. Use the term itself in the cue and avoid labels such as `[slur]`, euphemisms, or added censorship. This applies to all languages, media, and subtitle sources.
+
