@@ -110,6 +110,7 @@ Direct production-branch pushes/merges and additional long-lived `prod`/`release
 - After merging, safely update the local target when applicable and report results.
 - **PR descriptions:** Default to a few short bullets summarizing the final changes relative to the target branch, plus brief relevant validation. Omit investigation logs, implementation narratives, routine decisions, and their rationale. Add detail only when essential to understand an obscure change, assess a material risk or compatibility impact, or preserve unusually important historical context; keep that context concise.
 - Use proper GitHub Markdown. For exactly one Linear issue, include its ID in the title (`ABC-123: Description`); for multiple, list IDs at the end of the description.
+- **Library versioning:** For public .NET library repositories identified by the NuGet.org workflow convention in section 5, bump the minor version of each affected package once per new bugfix or feature branch, regardless of the number of commits. Follow an explicitly requested version increment instead, such as major or patch.
 - Package version bumps require relevant release notes; for .NET, use appropriate project metadata (e.g. `.csproj` `PackageReleaseNotes`) when applicable.
 
 ## 10. Precedence & Overrides
