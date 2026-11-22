@@ -12,6 +12,7 @@ Global defaults; read task-relevant repo documentation for context, architecture
 - Finish approved work before raising minor extras. Prefer the smallest clear solution meeting current needs; additional improvements or future capabilities require approval.
 - Resolve routine operational blockers within authorized scope; report broader investigation/scope needs and await permission. Build failures follow section 6.
 - **Separately approved stages:** Plan each stage → await explicit authorization (an instruction to implement counts) → complete and report work, verification, and follow-ups → stop. Never advance automatically.
+- **GitHub issue tracking:** When you start a new task in a repository with a configured GitHub remote, create one issue in the GitHub repository for that task. Use your judgment to set the native issue type to `Bug` for a defect, `Feature` for new functionality, or `Task` for other work. Do not add labels.
 
 ## 2. Code & Architecture
 
