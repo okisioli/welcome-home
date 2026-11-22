@@ -13,6 +13,13 @@ Global defaults; read task-relevant repo documentation for context, architecture
 - Resolve routine operational blockers within authorized scope; report broader investigation/scope needs and await permission. Build failures follow section 6.
 - **Separately approved stages:** Plan each stage → await explicit authorization (an instruction to implement counts) → complete and report work, verification, and follow-ups → stop. Never advance automatically.
 - **GitHub issue tracking:** When you start a new task in a repository with a configured GitHub remote, create one issue in the GitHub repository for that task. Use your judgment to set the native issue type to `Bug` for a defect, `Feature` for new functionality, or `Task` for other work. Do not add labels.
+- When creating a GitHub issue, always assign both an Issue Type and
+  its corresponding lowercase label:
+  - Bug → `bug`
+  - Task → `task`
+  - Feature → `feature`
+- Assume these labels already exist in every repository. Do not create or modify labels.
+- The Issue Type and its matching label must always be consistent.
 
 ## 2. Code & Architecture
 
@@ -127,4 +134,3 @@ These rules apply to subtitle work across languages, media types, and subtitle s
 
 - **Unclear wording:** If auto-generated captions and any available audio leave an isolated word or short phrase unclear, omit it or rephrase around it using the meaning supported by context. Use a likely reading when the context supports it. Skip the passage if too little meaning survives to subtitle it reliably. Keep uncertainty markers such as `[unclear]` and `(unintelligible)` out of the subtitles. Ask only when the ambiguity materially affects the meaning.
 - **Profanity and slurs:** In subtitle translations, preserve the meaning, target, and force of profanity and slurs actually present in the source. Use the closest natural equivalent in the target language, or retain the original term if that best conveys the meaning. Use the term itself in the cue and avoid labels such as `[slur]`, euphemisms, or added censorship. This applies to all languages, media, and subtitle sources.
-
