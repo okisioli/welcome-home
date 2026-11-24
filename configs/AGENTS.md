@@ -12,14 +12,7 @@ Global defaults; read task-relevant repo documentation for context, architecture
 - Finish approved work before raising minor extras. Prefer the smallest clear solution meeting current needs; additional improvements or future capabilities require approval.
 - Resolve routine operational blockers within authorized scope; report broader investigation/scope needs and await permission. Build failures follow section 6.
 - **Separately approved stages:** Plan each stage → await explicit authorization (an instruction to implement counts) → complete and report work, verification, and follow-ups → stop. Never advance automatically.
-- **GitHub issue tracking:** When you start a new task in a repository with a configured GitHub remote, create one issue in the GitHub repository for that task. Use your judgment to set the native issue type to `Bug` for a defect, `Feature` for new functionality, or `Task` for other work. Do not add labels.
-- When creating a GitHub issue, always assign both an Issue Type and
-  its corresponding lowercase label:
-  - Bug → `bug`
-  - Task → `task`
-  - Feature → `feature`
-- Assume these labels already exist in every repository. Do not create or modify labels.
-- The Issue Type and its matching label must always be consistent.
+- **GitHub issue tracking:** When you start a new task in a repository with a configured GitHub remote, create one issue in the GitHub repository for that task. Use your judgment to set the native issue type to `Bug` for a defect, `Feature` for new functionality, or `Task` for other work. Add the matching label (`bug`, `feature`, or `task`) if it already exists in the repository. If it is absent, leave the issue without that label. Do not create labels.
 
 ## 2. Code & Architecture
 
@@ -87,7 +80,9 @@ For new repos or explicitly approved restructuring, prefer:
 **Before implementation:**
 
 - Fetch/check relevant remote changes and base branch; inspect unexpected repo/branch state before acting. Don't automatically pull, merge, or rebase into existing working branches; check newer remote commits before assuming requested changes are missing.
-- Use the assigned checkout unless told otherwise; never check out a branch occupied by another worktree.
+- Prefer the repository's primary checkout for task branches. Create a separate worktree only when ongoing, unmerged work makes sharing the primary checkout unsafe, or when I explicitly ask for one.
+- If you're in a secondary worktree and no worktree in that repository is busy, return to the primary checkout and remove the idle secondary worktrees, then prune stale Git worktree metadata. Keep one branch per independent task, even when reusing the primary checkout.
+- Treat a worktree as busy if it has an active task, an open PR or ongoing unmerged work, uncommitted or untracked changes, or commits that would be lost by removing it. If you can't verify that a worktree is idle, leave it alone. Use normal, non-forced removal and never check out a branch occupied by another worktree.
 - Treat uncommitted changes you didn't create as another task's work. Never overwrite, reset, stash, clean, or disrupt them; stop/report if safe isolation is impossible.
 - **Commit work in progress:** On non-default branches, prefer committing task-related changes over leaving them uncommitted, even when blocked or unable to complete verification. Clearly report incomplete work, failed or skipped checks, and remaining blockers. Never commit unrelated changes or another agent's work. Do not merge or promote incomplete or unverified commits to protected branches.
 
@@ -113,7 +108,7 @@ Direct production-branch pushes/merges and additional long-lived `prod`/`release
 
 ## 9. PRs & Releases
 
-- Task-branch pushes and PR creation are allowed during authorized implementation unless instructed otherwise.
+- **Draft PRs:** Once authorized implementation begins on a task branch or for a tracked issue, push the task branch and open one draft PR as soon as there is a commit to share, even if the work or verification is incomplete. Reuse the existing PR for continuations. Issue-only requests, such as asking to note down an issue for later, do not require a branch or PR.
 - **Every PR merge requires explicit approval**, including into `develop`. Prefer merge commits; squash/rebase only on request.
 - After merging, safely update the local target when applicable and report results.
 - **PR descriptions:** Default to a few short bullets summarizing the final changes relative to the target branch, plus brief relevant validation. Omit investigation logs, implementation narratives, routine decisions, and their rationale. Add detail only when essential to understand an obscure change, assess a material risk or compatibility impact, or preserve unusually important historical context; keep that context concise.
@@ -134,3 +129,4 @@ These rules apply to subtitle work across languages, media types, and subtitle s
 
 - **Unclear wording:** If auto-generated captions and any available audio leave an isolated word or short phrase unclear, omit it or rephrase around it using the meaning supported by context. Use a likely reading when the context supports it. Skip the passage if too little meaning survives to subtitle it reliably. Keep uncertainty markers such as `[unclear]` and `(unintelligible)` out of the subtitles. Ask only when the ambiguity materially affects the meaning.
 - **Profanity and slurs:** In subtitle translations, preserve the meaning, target, and force of profanity and slurs actually present in the source. Use the closest natural equivalent in the target language, or retain the original term if that best conveys the meaning. Use the term itself in the cue and avoid labels such as `[slur]`, euphemisms, or added censorship. This applies to all languages, media, and subtitle sources.
+
