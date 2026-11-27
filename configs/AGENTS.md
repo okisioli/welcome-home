@@ -48,6 +48,8 @@ For new repos or explicitly approved restructuring, prefer:
 - Gitignore generated artifacts, installed dependencies, caches, and temporary files; commit required manifests/lockfiles, not build outputs.
 - **Startup scripts:** For every new project, application, or repo whose setup or launch is more than trivial, create and maintain a root-level `start.ps1` that automates the setup and startup steps in `README.md`. Keep it simple, repeatable, and safe to rerun; document `./start.ps1` as the primary launch command. Keep both files in sync whenever the stack, startup steps, configuration, or environment requirements change.
 
+- **GitHub labels for new repositories:** Use the live labels in `okisioli/welcome-home` as the canonical reference. When you create a repository, copy missing canonical labels and update matching ones to use the canonical names, colors, and descriptions. Preserve any additional labels. When you learn that I created a repository myself, check for missing or different canonical labels. If any need porting, flag that in the current chat right away or create a TickTick reminder if I ask to defer it. Apply the label changes when I authorize them.
+
 ## 5. Documentation
 
 - **`README.md`:** Concise developer onboarding: project purpose, prerequisites, setup, environment variables, build/run/test commands, ports, and essential troubleshooting. Not an implementation diary or exhaustive application manual.
@@ -68,7 +70,8 @@ For new repos or explicitly approved restructuring, prefer:
 1. A project dev process locks files or occupies a required port: may terminate that process and retry once. Never terminate unrelated processes or entire process groups.
 2. `NETSDK1004`: Run NuGet restore before rebuilding.
 3. If a build reports failure with 0 warnings, 0 errors, and no actionable diagnostics: report the result and leave build verification to the user. Do not investigate or retry, and do not claim the build passed. Continue any remaining authorized work.
-4. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
+4. Straightforward missing references after a refactor or reorganization: fix obvious namespace, import, or reference updates and rerun the build without asking for confirmation. Stop if the cause or fix is unclear.
+5. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
 
 ## 7. Computer & Browser
 
