@@ -39,6 +39,7 @@ These defaults also apply when the user must paste lyrics. Do not add translatio
 
 ## Naming and delivery
 
+- For every song subtitle request, explicitly give the full artist credit and song title in the reply as `Artist - Song Title`, including featured artists when credited. Include this line when asking for pasted lyrics and when delivering the subtitles. If either detail is uncertain, ask the user to confirm it.
 - For every new chat in this project, set the chat name to `Artist - Song Title` as soon as the song and artist are identified from the YouTube metadata or supplied filename. Never use generic names such as "Create subtitles"; if the source is ambiguous, ask rather than inventing a song title or artist.
 
 - Replace only the target media filename's final extension with `.xy.srt`. Preserve every remaining character and space exactly; never clean up the filename or add anything else. Use lowercase language codes: `uk`, `ru`, `en`, `cz` for Czech, `sk`, or the appropriate two-letter code for another source language. Verify an exact basename match before delivery.
