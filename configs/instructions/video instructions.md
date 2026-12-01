@@ -2,6 +2,7 @@
 
 ## Video intake and archiving
 
+- **YouTube links:** Pass the supplied URL directly to `yt-dlp` as the first step. Use `yt-dlp` for the title and metadata, and run `yt-dlp --no-playlist --skip-download --list-subs "<URL>"` to check both uploaded subtitles and automatic captions. Use the `yt-dlp` results to determine availability, even if the YouTube page or web search fails.
 - **Every supported video link means download and subtitle.** Accept YouTube links and links to other sites supported by `yt-dlp`. Check the platform's subtitle tracks, then download the video and retrieve any qualifying captions. Follow the source priorities below for uncovered passages. Proceed without asking the user to select a workflow.
 - Use the user's archive destination when specified. Otherwise use `C:\Users\olive\Videos\Music\Clips` for music clips, `C:\Users\olive\Videos\Music\Live` for live music performances, and the project's `outputs/` folder for other videos. Request sandbox approval when the download or archive writes require it.
 - **Save and deliver every subtitle track as SRT.** Request SRT from the platform when available. Convert any other source format to SRT before saving captions alongside the video, and write generated subtitles directly as SRT. Use the downloaded video's final filename for the sidecars and follow the naming and delivery rules below.

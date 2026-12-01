@@ -2,6 +2,7 @@
 
 ## Source and transcription
 
+- **YouTube links:** Pass the supplied URL directly to `yt-dlp` as the first step. Use `yt-dlp` for the title and metadata, and run `yt-dlp --no-playlist --skip-download --list-subs "<URL>"` to check both uploaded subtitles and automatic captions. Use the `yt-dlp` results to determine availability, even if the YouTube page or web search fails.
 - Accept a media URL or attached video/audio. Verify the source language; assume English absent other evidence. Cyrillic alone does not distinguish Ukrainian from Russian.
 - For every media type, including movie/game trailers and songs, use the YouTube video title or uploaded filename as context for transcription and translation, even when no other context is supplied. Infer the subject, franchise, setting, and relevant terminology when reasonably clear (for example, a Cyberpunk 2077 trailer). Use that context to resolve ambiguous meanings and terminology, while preserving authoritative subtitle wording and never inventing unclear dialogue. Ask when material ambiguity remains.
 - For every video, check for a supplied subtitle track in the spoken or sung source language. On YouTube, use `yt-dlp` to check for uploaded/manual tracks and auto-generated captions in the source language. For attached video, inspect embedded subtitle tracks.
