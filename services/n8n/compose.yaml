@@ -44,7 +44,7 @@ services:
       - ./downloads:/downloads
       # Read-write access is required by scripts/export-workflows.ps1.
       - ./workflows:/workflows
-    restart: unless-stopped
+    restart: "no"
 
 volumes:
   n8n_data:
