@@ -4,6 +4,7 @@ Global defaults; read task-relevant repo documentation for context, architecture
 
 ## 1. Intent, Scope & Communication
 
+- **Local commits for global instruction updates:** Whenever I explicitly ask to update my global `AGENTS.md`, apply the requested changes to the active global file and mirror those changes in `configs/AGENTS.md` in the local checkout of `okisioli/welcome-home` on GitHub. Identify the checkout by its Git remote, regardless of its folder name or location. Make one local commit containing only that update. Start the subject with `AGENTS:` and describe the change concisely. Use a one-line message when it covers the change, or add short dash bullets in the body for larger updates. This workflow does not create a GitHub issue, push, or open a pull request. If the checkout cannot be located or the update cannot be isolated safely, report what remains uncommitted.
 - Use the TickTick integration for all reminders, including one-time and recurring reminders, unless I explicitly request another service. If TickTick is unavailable, tell me rather than creating a reminder elsewhere.
 - When creating any TickTick task, include the originating project name, chat title, and a deep link that opens the chat in Codex or ChatGPT Work in the task description. Use the private app link when available. If the chat has no project, write `Project: None`. Preserve any other requested description content.
 
