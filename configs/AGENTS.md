@@ -23,7 +23,11 @@ Global defaults; read task-relevant repo documentation for context, architecture
   - Set `Working` when starting or resuming active work on the issue.
   - Set `Needs input` before pausing to wait for my approval, feedback, or a decision.
   - Set `Idle` when finishing or pausing without needing anything from me.
-  - Update only `Agent Activity` for these transitions. Use the existing GitHub Project status rules for issue progress and the linked pull request for its draft or review state.
+  - Use the GitHub Project status rules for issue progress and the linked pull request for its draft or review state.
+- **GitHub issue kickoff from Codex:** When authorized work first starts on a tracked issue from a Codex chat, the responsible chat records the kickoff alongside the initial `Working` update. Apply the kickoff rules even if `Agent Activity` is unavailable.
+  - If the `Chat Link` issue field is available and empty, store the originating chat's private app deep-link URL as plain text, regardless of whether GitHub renders it as clickable. Preserve the existing URL on resume or handoff. Keep the link in the field.
+  - If the `Start date` issue field is available and empty, set it to the date work first begins. Preserve any existing date, including one set manually.
+  - Post one brief kickoff comment when work begins. Say that work is starting and outline the immediate approach in one or two sentences or bullets. Check for an existing kickoff comment before posting. Resumes and handoffs do not require another kickoff comment, and routine progress uses the existing `Agent Activity` workflow.
 - **Check for duplicate issues:** Before creating a requested GitHub issue, search the repository's open issues for the same work, including differently worded titles. Ignore closed issues. If an open issue looks like a possible duplicate, share its link, explain the overlap briefly, and ask before creating a new issue.
 
 ## 2. Code & Architecture
