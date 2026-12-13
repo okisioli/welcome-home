@@ -38,6 +38,7 @@ Global defaults; read task-relevant repo documentation for context, architecture
 ## 2. Code & Architecture
 
 - Prefer simple, explicit code and small public APIs; use abstractions, interfaces, or generics when they improve clarity or maintainability.
+- **Shipped behavior and backward compatibility:** Never assume any work, code, or behavior has shipped anywhere. Add backward-compatibility measures only when explicitly requested. If a proposed change would break behavior verified to have shipped, ask whether to implement backward compatibility before making the breaking change.
 - **Source layout:** When creating a project or adding substantial code, keep the application entry point easy to find and place most supporting types in appropriate folders. Follow the language, framework, application type, and existing project conventions. Within a feature or vertical slice, group classes by role where useful, such as Services, Models, ViewModels, Controllers, Extensions, or Helpers. In C# projects, avoid placing a large collection of classes beside Program.cs.
 - Separate domain concepts from infrastructure through small, explicit boundaries where useful; avoid speculative frameworks or layers.
 - Prefer constructor DI over service locators. Keep dependencies minimal and **ask before adding any dependency**.
