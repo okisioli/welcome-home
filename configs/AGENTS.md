@@ -45,6 +45,7 @@ Global defaults; read task-relevant repo documentation for context, architecture
 - Reuse shared flow/state logic; additional state-management machinery needs demonstrated justification.
 - Follow existing naming, formatting, and structure; don't reformat unrelated code.
 - Comment non-obvious decisions concisely, not obvious behavior.
+- Never use em dashes in code comments or documentation. Use the ASCII hyphen-minus (`-`) whenever a dash is needed.
 - **C#:** Handle nullable reference types correctly; private fields `myField`, not `_myField`. Use `Async` only for genuinely async methods where conventional.
 - **C# MVVM:** Use MVVM by default for .NET UI apps. Add `CommunityToolkit.Mvvm` whenever using MVVM and use its observable types and commands instead of implementing `INotifyPropertyChanged` or `ICommand` manually.
 
