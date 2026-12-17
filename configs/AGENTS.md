@@ -67,12 +67,14 @@ For new repos or explicitly approved restructuring, prefer:
 | --- | --- |
 | `src/` | Source, styles, assets, and app-specific tests in suitable subdirectories |
 | `docs/` | Architecture, specifications, implementation plans, and other project documentation |
-| `build/` | Gitignored generated output, where supported without needless complexity |
+| `build/` | Gitignored build output and intermediates |
+| `publish/` | Gitignored deployment output from `dotnet publish` |
 | `AGENTS.md` | Root repo instructions |
 
 - Preserve existing layouts; keep the root clean without moving tool-required configurations, manifests, lockfiles, or conventional infrastructure directories. Justify extra top-level directories.
 - Gitignore generated artifacts, installed dependencies, caches, and temporary files; commit required manifests/lockfiles, not build outputs.
 - **Local builds:** Use the checked-out branch and the repository's standard build command and output location. Keep a single local build output directory per checkout. When the repository uses `build/`, use its normal toolchain subdirectories such as `bin/` and `obj/`. Do not create separate output folders for branches, issues, pull requests, prototypes, or verification. To test another branch, check it out and build it in the same standard location. When parallel work requires separate worktrees, use each worktree's own standard build directory and follow section 8 for worktree placement.
+- **.NET build and publish output:** Configure the default output paths at the repository root. `dotnet build` puts binaries and intermediates under `build/` (such as `build/bin/` and `build/obj/`). `dotnet publish` puts deployable files under the sibling `publish/` directory and uses `build/` for its compilation outputs and intermediates. Use a project subdirectory for published files and a runtime identifier subdirectory when targeting a specific runtime, for example `publish/MyApp/win-x64/`. Gitignore both generated directories.
 - **Startup scripts:** For every new project, application, or repo whose setup or launch is more than trivial, create and maintain a root-level `start.ps1` that automates the setup and startup steps in `README.md`. Keep it simple, repeatable, and safe to rerun; document `./start.ps1` as the primary launch command. Keep both files in sync whenever the stack, startup steps, configuration, or environment requirements change.
 
 ## 5. Documentation
