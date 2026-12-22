@@ -100,7 +100,7 @@ For new repos or explicitly approved restructuring, prefer:
 1. A project dev process locks files or occupies a required port: may terminate that process and retry once. Never terminate unrelated processes or entire process groups.
 2. `NETSDK1004`: Run NuGet restore before rebuilding.
 3. If a build reports failure with 0 warnings, 0 errors, and no actionable diagnostics: report the result and leave build verification to the user. Do not investigate or retry, and do not claim the build passed. Continue any remaining authorized work.
-4. Straightforward missing references after a refactor or reorganization: fix obvious namespace, import, or reference updates and rerun the build without asking for confirmation. Stop if the cause or fix is unclear.
+4. Straightforward missing imports or references: when a build fails because of an obvious missing using, import, namespace qualification, or existing reference, fix it and rerun the build without asking for confirmation. Ask before adding a new dependency. Stop and report the error if the cause or fix is unclear.
 5. Any other build failure: **stop immediately without investigation, diagnosis, or fix.** Report relevant error output and await instructions.
 
 ## 7. Computer & Browser
