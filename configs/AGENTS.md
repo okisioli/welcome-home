@@ -90,14 +90,14 @@ For new repos or explicitly approved restructuring, prefer:
 
 - Always pass `-m:1` to .NET/MSBuild build commands (for example, `dotnet build Solution.slnx -m:1`) to use one MSBuild worker and prevent the zero-diagnostic multiprocess build failure observed in the Codex Windows environment.
 - Run relevant builds and focused tests for affected behavior and critical transitions; avoid redundant builds and unnecessary long-running processes. CI doesn't automatically replace useful local checks.
-- Start apps for authorized runtime verification or when I ask you to run them. Browser and desktop checks still require section 7 permission.
-- **App launch handoff:** When a completed task produces a runnable desktop executable or builds or checks startup for a web app, tell me in the chat when the app is ready and ask if I want you to launch it from the task checkout. If I've already asked you to launch it, proceed with the launch. If it's already running for me, report that. When launching a web app for me, share the URL. Continue authorized verification while the launch offer is pending.
+- **UI verification:** Run relevant builds, automated tests, and non-interactive startup checks. Leave hands-on checks to me. Skip manual click-throughs, exploratory UI testing, and visual inspection in desktop, mobile, and web apps unless I explicitly ask for them.
+- **App launch handoff:** After verifying UI-facing work, automatically launch the updated app from the task checkout using its normal startup workflow. This applies to runnable desktop, mobile, and web apps. Leave it running for me and report where to find it, including the URL for a web app. If launch is blocked, report what blocked it.
 - **Docker Desktop:** If a web or containerized app's startup or verification is blocked because the Docker engine isn't running, tell me which step is blocked and ask if I want you to start Docker Desktop. If I need to start it myself, ask me to open it and let you know when the engine is ready. Resume the blocked step once the engine is available.
 - Add/update behavior-change tests only with an existing suitable test project. Prefer focused unit tests over broad/brittle ones; use descriptive `Method_State_ExpectedResult` names.
 
 **Build failures and process conflicts:**
 
-1. A project dev process locks files or occupies a required port: may terminate that process and retry once. Never terminate unrelated processes or entire process groups.
+1. If a stale instance of the task app is running or a project dev process locks files or occupies a required port, close the identified process. Terminate it if needed, then retry the affected build or launch once. Never terminate unrelated processes or entire process groups.
 2. `NETSDK1004`: Run NuGet restore before rebuilding.
 3. If a build reports failure with 0 warnings, 0 errors, and no actionable diagnostics: report the result and leave build verification to the user. Do not investigate or retry, and do not claim the build passed. Continue any remaining authorized work.
 4. Straightforward missing imports or references: when a build fails because of an obvious missing using, import, namespace qualification, or existing reference, fix it and rerun the build without asking for confirmation. Ask before adding a new dependency. Stop and report the error if the cause or fix is unclear.
@@ -105,7 +105,7 @@ For new repos or explicitly approved restructuring, prefer:
 
 ## 7. Computer & Browser
 
-- **Explicit permission required** to control the user's computer, interact with desktop apps, or perform browser visual checks. CSS/UI questions or explanations don't grant this permission.
+- **Explicit permission required** to control the user's computer, interact with apps, or perform browser visual checks. The app launch and process handling in section 6 are authorized for UI-facing implementation. CSS/UI questions or explanations do not authorize a launch or hands-on checks.
 - Ordinary CLI commands, builds, and tests are allowed during authorized implementation, subject to these rules.
 
 ## 8. Git & Worktrees
