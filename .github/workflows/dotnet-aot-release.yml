@@ -1,4 +1,4 @@
-name: .NET Native AOT release
+name: .NET desktop release
 
 on:
   workflow_call:
@@ -7,6 +7,10 @@ on:
         description: Path to the executable project in the caller repository
         required: true
         type: string
+      publish-aot:
+        description: Compile to Native AOT instead of bundling the .NET runtime
+        type: boolean
+        default: false
       smoke-test-help:
         description: Run the published executable with --help before packaging
         type: boolean
@@ -40,6 +44,7 @@ jobs:
             runner: macos-15
     env:
       RUNTIME: ${{ matrix.runtime }}
+      PUBLISH_AOT: ${{ inputs.publish-aot }}
       SMOKE_TEST_HELP: ${{ inputs.smoke-test-help }}
     steps:
       - uses: actions/checkout@v6
@@ -49,18 +54,18 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - name: Publish and package Native AOT app
+      - name: Publish and package desktop app
         id: package
         shell: pwsh
         run: |
-          $assemblyName = dotnet msbuild $env:APP_PROJECT -p:Configuration=Release -p:RuntimeIdentifier=$env:RUNTIME -p:PublishAot=true -getProperty:AssemblyName
+          $assemblyName = dotnet msbuild $env:APP_PROJECT -p:Configuration=Release -p:RuntimeIdentifier=$env:RUNTIME -p:PublishAot=$env:PUBLISH_AOT -getProperty:AssemblyName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($assemblyName -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') {
               throw 'AssemblyName must be a simple executable name for release packaging.'
           }
 
-          $publish = Join-Path $env:RUNNER_TEMP aot-publish
-          dotnet publish $env:APP_PROJECT -c Release -r $env:RUNTIME -p:PublishAot=true -m:1 -warnaserror -o $publish
+          $publish = Join-Path $env:RUNNER_TEMP desktop-publish
+          dotnet publish $env:APP_PROJECT -c Release -r $env:RUNTIME --self-contained true -p:PublishAot=$env:PUBLISH_AOT -m:1 -warnaserror -o $publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $binary = Join-Path $publish $assemblyName
@@ -84,7 +89,7 @@ jobs:
           "archive=$archive" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with:
-          name: native-aot-${{ matrix.runtime }}
+          name: desktop-${{ matrix.runtime }}
           path: ${{ steps.package.outputs.archive }}
           if-no-files-found: error
 
@@ -102,7 +107,7 @@ jobs:
           dotnet-version: 10.0.x
       - uses: actions/download-artifact@v4
         with:
-          pattern: native-aot-*
+          pattern: desktop-*
           path: archives
           merge-multiple: true
       - name: Tag the built commit and publish the release
