@@ -1,0 +1,122 @@
+name: .NET Native AOT release
+
+on:
+  workflow_call:
+    inputs:
+      app-project:
+        description: Path to the executable project in the caller repository
+        required: true
+        type: string
+      smoke-test-help:
+        description: Run the published executable with --help before packaging
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  APP_PROJECT: ${{ inputs.app-project }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.runtime }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: win-x64
+            runner: windows-latest
+          - runtime: win-arm64
+            runner: windows-11-arm
+          - runtime: linux-x64
+            runner: ubuntu-22.04
+          - runtime: linux-arm64
+            runner: ubuntu-22.04-arm
+          - runtime: osx-x64
+            runner: macos-15-intel
+          - runtime: osx-arm64
+            runner: macos-15
+    env:
+      RUNTIME: ${{ matrix.runtime }}
+      SMOKE_TEST_HELP: ${{ inputs.smoke-test-help }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish and package Native AOT app
+        id: package
+        shell: pwsh
+        run: |
+          $assemblyName = dotnet msbuild $env:APP_PROJECT -p:Configuration=Release -p:RuntimeIdentifier=$env:RUNTIME -p:PublishAot=true -getProperty:AssemblyName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($assemblyName -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') {
+              throw 'AssemblyName must be a simple executable name for release packaging.'
+          }
+
+          $publish = Join-Path $env:RUNNER_TEMP aot-publish
+          dotnet publish $env:APP_PROJECT -c Release -r $env:RUNTIME -p:PublishAot=true -m:1 -warnaserror -o $publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $binary = Join-Path $publish $assemblyName
+          if ($IsWindows) { $binary += '.exe' }
+          if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
+              throw "Expected executable $binary was not published."
+          }
+          if ($env:SMOKE_TEST_HELP -eq 'true') {
+              & $binary --help
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          if ($IsWindows) {
+              $archive = "$assemblyName-$env:RUNTIME.zip"
+              Compress-Archive -Path "$publish/*" -DestinationPath $archive
+          } else {
+              $archive = "$assemblyName-$env:RUNTIME.tar.gz"
+              tar -czf $archive -C $publish .
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          "archive=$archive" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-aot-${{ matrix.runtime }}
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-aot-*
+          path: archives
+          merge-multiple: true
+      - name: Tag the built commit and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(dotnet msbuild "$APP_PROJECT" -p:Configuration=Release -getProperty:Version)"
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo '::error::The app project Version must use X.Y.Z format.'
+            exit 1
+          fi
+
+          tag="v$version"
+          git push origin "$GITHUB_SHA:refs/tags/$tag"
+          gh release create "$tag" archives/*.zip archives/*.tar.gz \
+            --verify-tag --title "$tag" --generate-notes --repo "$GITHUB_REPOSITORY"
