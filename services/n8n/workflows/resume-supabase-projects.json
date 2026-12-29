@@ -1,0 +1,147 @@
+{
+  "name": "Supabase - Resume all paused projects",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "dac86ef3-18a4-4e15-a0f2-2a1a99f78d80",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.supabase.com/v1/projects",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "0ce032a2-c304-42ac-bcc3-e36cf3e2f913",
+      "name": "List Supabase Projects",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j6Mdjv8fCRP8KhZf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.all();\n\n// The Management API normally returns an array. This also handles\n// n8n versions/configurations that wrap the array in one item.\nconst projects = input.flatMap((item) => {\n  if (Array.isArray(item.json)) return item.json;\n  if (Array.isArray(item.json?.projects)) return item.json.projects;\n  return [item.json];\n});\n\nreturn projects\n  .filter((project) => project?.status === 'INACTIVE' && project?.ref)\n  .map((project) => ({\n    json: {\n      ref: project.ref,\n      name: project.name ?? project.ref,\n      status: project.status,\n      restoreUrl: `https://api.supabase.com/v1/projects/${project.ref}/restore`\n    }\n  }));"
+      },
+      "id": "0f17637e-fd26-4e20-b9de-3319bab6dcf5",
+      "name": "Keep Paused Projects",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$json.restoreUrl}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "9e30eeea-9fbf-438d-a475-db986679e7e2",
+      "name": "Resume Project",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j6Mdjv8fCRP8KhZf",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        128
+      ],
+      "id": "e142f5e8-6bb0-4bff-bbfc-63e408b5bd3e",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "List Supabase Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Supabase Projects": {
+      "main": [
+        [
+          {
+            "node": "Keep Paused Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Paused Projects": {
+      "main": [
+        [
+          {
+            "node": "Resume Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "List Supabase Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7a094d7a-a32f-4e80-9496-00d549cf2cde",
+  "meta": {},
+  "id": "V3DnE0P5IXgvRRyR",
+  "tags": []
+}
