@@ -1,0 +1,109 @@
+
+name: Publish .NET libraries to NuGet.org
+
+on:
+  workflow_call:
+    inputs:
+      solution:
+        description: Repository-relative solution path, if automatic discovery is ambiguous
+        type: string
+      dotnet-version:
+        description: SDK version to install when the repository has no root global.json
+        type: string
+        default: 10.0.x
+      project-overrides:
+        description: JSON of runner, workloads, and watch overrides keyed by project path
+        type: string
+        default: '{}'
+      locked-restore:
+        description: Require existing NuGet lock files to match
+        type: boolean
+        default: false
+      nuget-user:
+        description: NuGet.org username for Trusted Publishing
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Find unpublished packages
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has-jobs: ${{ steps.plan.outputs.has-jobs }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: $/.github/actions/dotnet-library-setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - id: plan
+        name: Select packages
+        uses: $/.github/actions/dotnet-library-plan
+        with:
+          mode: publish
+          solution: ${{ inputs.solution }}
+          project-overrides: ${{ inputs.project-overrides }}
+
+  publish:
+    name: Publish ${{ matrix.package }} (${{ matrix.runner }})
+    permissions:
+      contents: read
+      id-token: write
+    needs: plan
+    if: needs.plan.outputs.has-jobs == 'true'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PROJECT: ${{ matrix.project }}
+      LOCKED_RESTORE: ${{ inputs.locked-restore }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: $/.github/actions/dotnet-library-setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+          workloads: ${{ join(matrix.workloads, ' ') }}
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore $env:PROJECT -p:Configuration=Release -p:RestoreLockedMode=$env:LOCKED_RESTORE -m:1
+      - name: Build
+        shell: pwsh
+        run: dotnet build $env:PROJECT --configuration Release --no-restore -m:1
+      - name: Pack
+        id: pack
+        shell: pwsh
+        env:
+          EXPECTED_PACKAGE: ${{ matrix.filename }}
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP (New-Guid)
+          dotnet pack $env:PROJECT --configuration Release --no-build --output $output -m:1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $packages = @(Get-ChildItem -LiteralPath $output -File -Filter '*.nupkg')
+          if ($packages.Count -ne 1 -or $packages[0].Name -ne $env:EXPECTED_PACKAGE) {
+              throw "Expected one NuGet package named $env:EXPECTED_PACKAGE."
+          }
+          "package=$($packages[0].FullName)" >> $env:GITHUB_OUTPUT
+      - name: Authenticate to NuGet.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ inputs.nuget-user }}
+      - name: Push package
+        shell: pwsh
+        env:
+          PACKAGE: ${{ steps.pack.outputs.package }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push $env:PACKAGE --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate

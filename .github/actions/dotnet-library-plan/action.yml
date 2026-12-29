@@ -1,0 +1,34 @@
+
+name: Plan .NET library jobs
+description: Discover library projects and choose jobs for CI or NuGet.org publishing.
+inputs:
+  mode:
+    description: ci or publish
+    required: true
+  solution:
+    description: Optional repository-relative solution path
+  project-overrides:
+    description: JSON keyed by repository-relative project path
+    default: '{}'
+outputs:
+  matrix:
+    description: Project jobs to run
+    value: ${{ steps.plan.outputs.matrix }}
+  has-jobs:
+    description: Whether any jobs were selected
+    value: ${{ steps.plan.outputs.has-jobs }}
+runs:
+  using: composite
+  steps:
+    - id: plan
+      shell: bash
+      env:
+        PLAN_MODE: ${{ inputs.mode }}
+        PLAN_SOLUTION: ${{ inputs.solution }}
+        PLAN_OVERRIDES: ${{ inputs.project-overrides }}
+        PLAN_EVENT: ${{ github.event_name }}
+        PLAN_BEFORE: ${{ github.event.before }}
+        PLAN_AFTER: ${{ github.sha }}
+        PLAN_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        PLAN_REF: ${{ github.ref }}
+      run: python3 "$GITHUB_ACTION_PATH/plan.py"
