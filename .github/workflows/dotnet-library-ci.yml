@@ -1,0 +1,80 @@
+
+name: .NET Library CI
+
+on:
+  workflow_call:
+    inputs:
+      solution:
+        description: Repository-relative solution path, if automatic discovery is ambiguous
+        type: string
+      dotnet-version:
+        description: SDK version to install when the repository has no root global.json
+        type: string
+        default: 10.0.x
+      project-overrides:
+        description: JSON of runner, workloads, and watch overrides keyed by project path
+        type: string
+        default: '{}'
+      locked-restore:
+        description: Require existing NuGet lock files to match
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Discover projects
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has-jobs: ${{ steps.plan.outputs.has-jobs }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up .NET
+        uses: $/.github/actions/dotnet-library-setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - id: plan
+        name: Select projects
+        uses: $/.github/actions/dotnet-library-plan
+        with:
+          mode: ci
+          solution: ${{ inputs.solution }}
+          project-overrides: ${{ inputs.project-overrides }}
+
+  build:
+    name: Build and test ${{ matrix.project }} (${{ matrix.runner }})
+    needs: plan
+    if: needs.plan.outputs.has-jobs == 'true'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PROJECT: ${{ matrix.project }}
+      LOCKED_RESTORE: ${{ inputs.locked-restore }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: $/.github/actions/dotnet-library-setup
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+          workloads: ${{ join(matrix.workloads, ' ') }}
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore $env:PROJECT -p:Configuration=Release -p:RestoreLockedMode=$env:LOCKED_RESTORE -m:1
+      - name: Build
+        shell: pwsh
+        run: dotnet build $env:PROJECT --configuration Release --no-restore -m:1
+      - name: Test
+        shell: pwsh
+        run: dotnet test $env:PROJECT --configuration Release --no-build -m:1

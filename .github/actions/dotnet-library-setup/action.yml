@@ -1,0 +1,40 @@
+
+name: Set up .NET library tools
+description: Install the repository SDK and any selected workloads.
+inputs:
+  dotnet-version:
+    description: SDK version to install when the repository has no root global.json
+    required: true
+  workloads:
+    description: Space-separated workload names
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install .NET SDK
+      id: sdk
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ !hashFiles('global.json') && inputs.dotnet-version || '' }}
+        global-json-file: ${{ hashFiles('global.json') && 'global.json' || '' }}
+    - name: Select the installed SDK
+      if: ${{ !hashFiles('global.json') }}
+      shell: pwsh
+      env:
+        LIBRARY_SDK: ${{ steps.sdk.outputs.dotnet-version }}
+      run: |
+        @{ sdk = @{ version = $env:LIBRARY_SDK } } | ConvertTo-Json | Set-Content -LiteralPath global.json
+    - name: Set up Java for Android
+      if: contains(format(' {0} ', inputs.workloads), ' android ')
+      uses: actions/setup-java@v4
+      with:
+        distribution: microsoft
+        java-version: '21'
+    - name: Install .NET workloads
+      if: inputs.workloads != ''
+      shell: pwsh
+      env:
+        WORKLOADS: ${{ inputs.workloads }}
+      run: |
+        $workloads = $env:WORKLOADS.Split(' ')
+        dotnet workload install @workloads --skip-manifest-update
