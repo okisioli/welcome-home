@@ -12,26 +12,8 @@ services:
     volumes:
       - plex_config:/config
       - type: bind
-        source: "${MOVIES_PATH:?Set MOVIES_PATH in services/plex/.env}"
-        target: /media/movies
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: "${TV_PATH:?Set TV_PATH in services/plex/.env}"
-        target: /media/tv
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: "${MOVIES_CZ_PATH:?Set MOVIES_CZ_PATH in services/plex/.env}"
-        target: /media/movies-cz
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: "${TV_SHOWS_CZ_PATH:?Set TV_SHOWS_CZ_PATH in services/plex/.env}"
-        target: /media/tv-shows-cz
+        source: "${PLEX_MEDIA_PATH:?Set PLEX_MEDIA_PATH in services/plex/.env}"
+        target: /media
         read_only: true
         bind:
           create_host_path: false
