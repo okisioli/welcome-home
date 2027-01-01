@@ -1,0 +1,23 @@
+x-setup-ports:
+  PLEX_PORT: &plex-host-port "${PLEX_PORT:-32400}"
+
+services:
+  plex:
+    image: plexinc/pms-docker:latest
+    ports:
+      - target: 32400
+        published: *plex-host-port
+    environment:
+      PLEX_CLAIM: ${PLEX_CLAIM:-}
+    volumes:
+      - plex_config:/config
+      - type: bind
+        source: "${PLEX_MEDIA_PATH:?Set PLEX_MEDIA_PATH in services/plex/.env}"
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+
+volumes:
+  plex_config:
