@@ -13,6 +13,13 @@ Set up self-hosted services and command-line tools on a Windows laptop. Run this
 
 ## Plex
 
-1. Copy `services/plex/.env.example` to `services/plex/.env`. Set `MOVIES_PATH` and `TV_PATH` to existing folders accessible to Docker Desktop. Use forward slashes in Windows paths, for example `D:/Media/Movies` and `E:/Media/TV Shows`. Set `PLEX_PORT` to change the default host port of `32400`.
+1. Copy `services/plex/.env.example` to `services/plex/.env`. Set the four media paths below to existing folders accessible to Docker Desktop. Use forward slashes in Windows paths, for example `D:/Media/Movies`. Set `PLEX_PORT` to change the default host port of `32400`.
 2. To claim the server on first startup, get a fresh [Plex claim token](https://www.plex.tv/claim/) and set `PLEX_CLAIM` in your local `.env`. Run `./start.ps1` and choose Plex. Once the server is claimed, clear the token from `.env`.
-3. Open `http://localhost:32400/web` using the host port printed by the launcher. In Plex, point the Movies library at `/media/movies` and the TV library at `/media/tv`. Plex mounts both media folders read-only and stores its configuration and database in a Docker volume.
+3. Open `http://localhost:32400/web` using the host port printed by the launcher. For each library, select its container path. Plex mounts all four media folders read-only and stores its configuration and database in a Docker volume.
+
+| Library | Host path setting in `.env` | Container path |
+| --- | --- | --- |
+| Movies | `MOVIES_PATH` | `/media/movies` |
+| TV Shows | `TV_PATH` | `/media/tv` |
+| Movies CZ | `MOVIES_CZ_PATH` | `/media/movies-cz` |
+| TV Shows CZ | `TV_SHOWS_CZ_PATH` | `/media/tv-shows-cz` |
